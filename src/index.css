@@ -1,0 +1,47 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: "Outfit", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-bg-main: #020617;
+  --color-text-main: #f8fafc;
+  --color-text-muted: #94a3b8;
+  --color-text-dim: #64748b;
+  
+  --color-cyan-accent: #22d3ee;
+  --color-border-subtle: rgba(255, 255, 255, 0.08);
+  --color-panel-bg: rgba(255, 255, 255, 0.03);
+}
+
+@layer base {
+  body {
+    @apply bg-bg-main text-text-main antialiased;
+  }
+}
+
+.professional-pill {
+  @apply inline-block px-3.5 py-1.5 bg-cyan-accent/10 border border-cyan-accent/20 text-cyan-accent rounded-full text-[11px] font-bold uppercase tracking-wider mb-5;
+}
+
+.professional-panel {
+  @apply bg-panel-bg border border-white/5 rounded-[24px] p-6 backdrop-blur-md;
+}
+
+.professional-stat-card {
+  @apply bg-panel-bg border border-white/5 p-4 rounded-2xl;
+}
+
+.text-gradient-polish {
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-[#22d3ee] via-[#60a5fa] to-[#34d399];
+}
+
+.nav-link-polish {
+  @apply text-[13px] font-medium text-text-muted transition-colors hover:text-white;
+}
+
+.btn-cta-polish {
+  @apply bg-cyan-accent text-bg-main px-5 py-2.5 rounded-lg text-[13px] font-bold transition-opacity hover:opacity-90;
+}
