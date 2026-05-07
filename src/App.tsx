@@ -1,20 +1,62 @@
 import React, { useState } from "react";
-import { motion } from "motion/react";
-import { 
-  BarChart3, 
-  ShieldCheck, 
-  Gamepad2, 
-  MonitorPlay, 
-  Globe, 
-  ArrowUpRight, 
-  CheckCircle2, 
-  Mail, 
+import { motion, AnimatePresence } from "motion/react";
+import {
+  BarChart3,
+  ShieldCheck,
+  Gamepad2,
+  MonitorPlay,
+  Globe,
+  ArrowUpRight,
+  CheckCircle2,
+  Mail,
   Building2,
   ChevronRight,
   Zap,
   Lock,
-  TrendingUp
+  TrendingUp,
+  Send,
+  AlertCircle,
+  CheckCircle
 } from "lucide-react";
+
+/* ─────────────────────────────────────────────────────────────
+   EmailJS Config — replace with your real IDs from emailjs.com
+   1. Sign up free at https://emailjs.com
+   2. Add a Gmail service → copy Service ID
+   3. Create a template with vars: {{from_name}}, {{from_email}},
+      {{company}}, {{service}}, {{message}}  → copy Template ID
+   4. Go to Account → copy your Public Key
+   Recipient in your template should be: anandabhijeet2001@gmail.com
+───────────────────────────────────────────────────────────── */
+const EJS_SERVICE_ID = "service_iiyhyr3";   // ← your service id
+const EJS_TEMPLATE_ID = "template_4ab7oua";      // ← your template id
+const EJS_PUBLIC_KEY = "4XLcPFeTGuh_QUMuq";        // ← your public key
+
+async function sendViaEmailJS(params: {
+  from_name: string;
+  from_email: string;
+  company: string;
+  service: string;
+  message: string;
+}) {
+  const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      service_id: EJS_SERVICE_ID,
+      template_id: EJS_TEMPLATE_ID,
+      user_id: EJS_PUBLIC_KEY,
+      template_params: {
+        ...params,
+        to_email: "anandabhijeet2001@gmail.com",
+      },
+    }),
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || "EmailJS request failed");
+  }
+}
 
 const services = [
   {
@@ -112,29 +154,36 @@ export default function App() {
     message: ""
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<{ success: boolean; message: string } | null>(null);
+  const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
+  const [errorMsg, setErrorMsg] = useState("");
+
+  const resetForm = () => {
+    setSubmitStatus("idle");
+    setErrorMsg("");
+    setFormState({ name: "", email: "", company: "", service: "Select Service", message: "" });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setSubmitStatus(null);
+    setErrorMsg("");
 
     try {
-      const response = await fetch("/api/enquiry", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formState)
+      await sendViaEmailJS({
+        from_name: formState.name,
+        from_email: formState.email,
+        company: formState.company || "Not provided",
+        service: formState.service,
+        message: formState.message,
       });
-
-      const data = await response.json();
-      if (data.success) {
-        setSubmitStatus({ success: true, message: "Thank you! Your enquiry has been sent." });
-        setFormState({ name: "", email: "", company: "", service: "Select Service", message: "" });
-      } else {
-        setSubmitStatus({ success: false, message: data.message || "Something went wrong. Please try again." });
-      }
-    } catch (error) {
-      setSubmitStatus({ success: false, message: "Failed to connect to the server." });
+      setSubmitStatus("success");
+    } catch (err: any) {
+      setSubmitStatus("error");
+      setErrorMsg(
+        EJS_PUBLIC_KEY === "YOUR_PUBLIC_KEY"
+          ? "EmailJS not configured yet. Add your Service ID, Template ID and Public Key."
+          : "Failed to send. Please try again or email us at anandabhijeet2001@gmail.com"
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -150,7 +199,7 @@ export default function App() {
 
       <header className="sticky top-0 z-50 h-20 border-b border-border-subtle bg-bg-main/80 backdrop-blur-xl">
         <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-6 lg:px-8">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             className="flex items-center gap-2"
@@ -166,9 +215,9 @@ export default function App() {
 
           <nav className="hidden gap-8 md:flex">
             {["Services", "Case Studies", "Contact"].map((item) => (
-              <a 
-                key={item} 
-                href={`#${item.toLowerCase().replace(" ", "-")}`} 
+              <a
+                key={item}
+                href={`#${item.toLowerCase().replace(" ", "-")}`}
                 className="nav-link-polish"
               >
                 {item}
@@ -213,7 +262,7 @@ export default function App() {
 
                 <div className="stats-grid grid grid-cols-2 gap-4">
                   {stats.map((item, idx) => (
-                    <motion.div 
+                    <motion.div
                       key={item.label}
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -260,7 +309,7 @@ export default function App() {
         {/* Services Section */}
         <section className="py-24 bg-white/[0.01]" id="services">
           <div className="mx-auto max-w-7xl px-6 lg:px-8">
-            <motion.div 
+            <motion.div
               {...fadeInUp}
               className="max-w-3xl mb-16"
             >
@@ -270,7 +319,7 @@ export default function App() {
               </h2>
             </motion.div>
 
-            <motion.div 
+            <motion.div
               variants={staggerContainer}
               initial="initial"
               whileInView="whileInView"
@@ -309,7 +358,7 @@ export default function App() {
 
             <div className="grid gap-6 lg:grid-cols-3">
               {caseStudies.map((item, i) => (
-                <motion.div 
+                <motion.div
                   key={item.title}
                   {...fadeInUp}
                   transition={{ delay: i * 0.1 }}
@@ -330,7 +379,7 @@ export default function App() {
         <section className="py-24 pb-32" id="contact">
           <div className="mx-auto max-w-7xl px-6 lg:px-8">
             <div className="grid gap-8 lg:grid-cols-[1fr_420px]">
-              <motion.div 
+              <motion.div
                 {...fadeInUp}
                 className="professional-panel bg-gradient-to-br from-cyan-accent/5 via-blue-500/5 to-transparent p-10 lg:p-12"
               >
@@ -354,76 +403,135 @@ export default function App() {
                 </div>
               </motion.div>
 
-              <motion.div 
+              <motion.div
                 {...fadeInUp}
                 transition={{ delay: 0.2 }}
-                className="professional-panel"
+                className="professional-panel relative overflow-hidden"
               >
-                <h3 className="text-2xl font-bold font-display mb-2">Send an Enquiry</h3>
-                <p className="text-text-dim text-sm mb-8">Start a conversation about your project requirements.</p>
+                {/* top accent line */}
+                <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-cyan-accent via-blue-400 to-cyan-accent" />
 
-                <form className="space-y-4" onSubmit={handleSubmit}>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Your Name"
-                    value={formState.name}
-                    onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                    className="w-full rounded-xl border border-white/5 bg-black/20 px-5 py-3.5 text-sm outline-none focus:border-cyan-accent/30 transition-all placeholder:text-white/20"
-                  />
-                  <input
-                    type="email"
-                    required
-                    placeholder="Work Email"
-                    value={formState.email}
-                    onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                    className="w-full rounded-xl border border-white/5 bg-black/20 px-5 py-3.5 text-sm outline-none focus:border-cyan-accent/30 transition-all placeholder:text-white/20"
-                  />
-                  <select 
-                    required
-                    value={formState.service}
-                    onChange={(e) => setFormState({ ...formState, service: e.target.value })}
-                    className="w-full rounded-xl border border-white/5 bg-black/20 px-5 py-3.5 text-sm outline-none focus:border-cyan-accent/30 transition-all text-text-muted appearance-none"
-                  >
-                    <option disabled>Select Service</option>
-                    <option>Programmatic Advertising</option>
-                    <option>Web & App Monetisation</option>
-                    <option>Cybersecurity</option>
-                    <option>Traditional Advertising</option>
-                    <option>DOOH & OOH</option>
-                    <option>Game Development</option>
-                  </select>
-                  <textarea
-                    rows={4}
-                    required
-                    placeholder="Message"
-                    value={formState.message}
-                    onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                    className="w-full rounded-xl border border-white/5 bg-black/20 px-5 py-3.5 text-sm outline-none focus:border-cyan-accent/30 transition-all placeholder:text-white/20 resize-none"
-                  />
-                  
-                  {submitStatus && (
-                    <div className={`text-sm p-4 rounded-xl ${submitStatus.success ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-red-500/10 text-red-400 border border-red-500/20'}`}>
-                      <div className="font-bold mb-1">{submitStatus.success ? "Success" : "Error"}</div>
-                      <div className="opacity-90 leading-relaxed">{submitStatus.message}</div>
-                      {!submitStatus.success && submitStatus.message.includes("Auth Error") && (
-                        <div className="mt-3 pt-3 border-t border-red-500/20 text-[11px] space-y-1">
-                          <p>• Ensure you use a 16-character <strong>App Password</strong>.</p>
-                          <p>• Regular Gmail passwords will not work.</p>
-                          <p>• Check your <strong>Secrets</strong> panel in AI Studio.</p>
-                        </div>
-                      )}
-                    </div>
+                <AnimatePresence mode="wait">
+                  {submitStatus === "success" ? (
+                    <motion.div
+                      key="success"
+                      initial={{ scale: 0.85, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      exit={{ scale: 0.85, opacity: 0 }}
+                      className="py-12 text-center"
+                    >
+                      <motion.div
+                        animate={{ scale: [1, 1.15, 1] }}
+                        transition={{ duration: 0.5 }}
+                        className="w-20 h-20 rounded-full bg-emerald-500/10 ring-2 ring-emerald-500/20 flex items-center justify-center mx-auto mb-5"
+                      >
+                        <CheckCircle className="w-10 h-10 text-emerald-400" />
+                      </motion.div>
+                      <h3 className="text-xl font-bold font-display mb-2 text-white">Enquiry Sent! 🎉</h3>
+                      <p className="text-text-dim text-sm max-w-xs mx-auto">
+                        We'll get back to you at <span className="text-cyan-accent font-semibold">{formState.email || "your email"}</span> within 24 hours.
+                      </p>
+                      <motion.button
+                        whileHover={{ scale: 1.04 }}
+                        whileTap={{ scale: 0.96 }}
+                        onClick={resetForm}
+                        className="mt-7 px-7 py-3 rounded-xl bg-cyan-accent text-bg-main text-sm font-bold hover:opacity-90 transition-opacity"
+                      >
+                        Send Another
+                      </motion.button>
+                    </motion.div>
+                  ) : (
+                    <motion.div key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                      <h3 className="text-2xl font-bold font-display mb-2">Send an Enquiry</h3>
+                      <p className="text-text-dim text-sm mb-8">Start a conversation about your project requirements.</p>
+
+                      <form className="space-y-4" onSubmit={handleSubmit}>
+                        <motion.input
+                          whileFocus={{ scale: 1.01 }}
+                          type="text"
+                          required
+                          placeholder="Your Name"
+                          value={formState.name}
+                          onChange={(e) => setFormState({ ...formState, name: e.target.value })}
+                          className="w-full rounded-xl border border-white/5 bg-black/20 px-5 py-3.5 text-sm outline-none focus:border-cyan-accent/40 focus:bg-white/[0.03] transition-all placeholder:text-white/20"
+                        />
+                        <motion.input
+                          whileFocus={{ scale: 1.01 }}
+                          type="email"
+                          required
+                          placeholder="Work Email"
+                          value={formState.email}
+                          onChange={(e) => setFormState({ ...formState, email: e.target.value })}
+                          className="w-full rounded-xl border border-white/5 bg-black/20 px-5 py-3.5 text-sm outline-none focus:border-cyan-accent/40 focus:bg-white/[0.03] transition-all placeholder:text-white/20"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Company (optional)"
+                          value={formState.company}
+                          onChange={(e) => setFormState({ ...formState, company: e.target.value })}
+                          className="w-full rounded-xl border border-white/5 bg-black/20 px-5 py-3.5 text-sm outline-none focus:border-cyan-accent/40 focus:bg-white/[0.03] transition-all placeholder:text-white/20"
+                        />
+                        <select
+                          required
+                          value={formState.service}
+                          onChange={(e) => setFormState({ ...formState, service: e.target.value })}
+                          className="w-full rounded-xl border border-white/5 bg-black/20 px-5 py-3.5 text-sm outline-none focus:border-cyan-accent/40 transition-all text-text-muted appearance-none cursor-pointer"
+                        >
+                          <option disabled value="Select Service">Select Service</option>
+                          <option>Programmatic Advertising</option>
+                          <option>Web &amp; App Monetisation</option>
+                          <option>Cybersecurity</option>
+                          <option>Traditional Advertising</option>
+                          <option>DOOH &amp; OOH</option>
+                          <option>Game Development</option>
+                        </select>
+                        <textarea
+                          rows={4}
+                          required
+                          placeholder="Tell us about your project…"
+                          value={formState.message}
+                          onChange={(e) => setFormState({ ...formState, message: e.target.value })}
+                          className="w-full rounded-xl border border-white/5 bg-black/20 px-5 py-3.5 text-sm outline-none focus:border-cyan-accent/40 focus:bg-white/[0.03] transition-all placeholder:text-white/20 resize-none"
+                        />
+
+                        <AnimatePresence>
+                          {submitStatus === "error" && (
+                            <motion.div
+                              initial={{ opacity: 0, y: -8 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0, y: -8 }}
+                              className="flex items-start gap-3 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm"
+                            >
+                              <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                              <span>{errorMsg}</span>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+
+                        <motion.button
+                          type="submit"
+                          disabled={isSubmitting}
+                          whileHover={{ scale: isSubmitting ? 1 : 1.02, boxShadow: isSubmitting ? "none" : "0 0 24px rgba(34,211,238,0.25)" }}
+                          whileTap={{ scale: 0.97 }}
+                          className="w-full rounded-xl bg-cyan-accent px-6 py-4 text-sm font-bold text-bg-main transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                        >
+                          {isSubmitting ? (
+                            <>
+                              <motion.div
+                                animate={{ rotate: 360 }}
+                                transition={{ duration: 0.7, repeat: Infinity, ease: "linear" }}
+                                className="w-4 h-4 border-2 border-bg-main/30 border-t-bg-main rounded-full"
+                              />
+                              <span>Sending…</span>
+                            </>
+                          ) : (
+                            <><Send className="w-4 h-4" /><span>Submit Enquiry</span></>
+                          )}
+                        </motion.button>
+                      </form>
+                    </motion.div>
                   )}
-
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full rounded-xl bg-cyan-accent px-6 py-4 text-sm font-bold text-bg-main transition-opacity hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {isSubmitting ? "Sending..." : "Submit Enquiry"}
-                  </button>
-                </form>
+                </AnimatePresence>
               </motion.div>
             </div>
           </div>
