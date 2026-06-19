@@ -1,20 +1,41 @@
 <div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+  <div style="width: 1200px; height: 475px; background: linear-gradient(135deg, #0f172a 0%, #020617 100%); display: flex; align-items: center; justify-content: center; border-radius: 16px;">
+    <h1 style="color: #22d3ee; font-size: 48px; font-family: sans-serif;">Adsec Media</h1>
+  </div>
 </div>
 
-# Run and deploy your AI Studio app
+# Adsec Media
 
-This contains everything you need to run your app locally.
+Welcome to the official repository for **Adsec Media** — your partner for programmatic strategy, demand integrations, yield optimization, and cybersecurity solutions.
 
-View your app in AI Studio: https://ai.studio/apps/9179dac8-7601-4dc9-9b2a-81617eab2495
+## Overview
+
+Adsec Media is a professional web platform designed to showcase our premium digital services, including:
+- Programmatic Advertising
+- Web & App Monetisation
+- Cybersecurity (Vulnerability Management)
+- Traditional Advertising
+- Game Development
 
 ## Run Locally
 
-**Prerequisites:**  Node.js
+**Prerequisites:** Node.js
 
+1. Clone the repository and navigate into the project folder:
+   ```bash
+   cd adsecMedia
+   ```
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Create a `.env` file from the example and configure your SMTP variables (for the contact form):
+   ```bash
+   cp .env.example .env
+   ```
+4. Start the development server:
+   ```bash
+   npm run dev
+   ```
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+View your app running on [http://localhost:3000](http://localhost:3000).
